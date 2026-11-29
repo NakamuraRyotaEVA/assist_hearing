@@ -24,7 +24,7 @@ BASE = Path(__file__).resolve().parent
 CONFIG = BASE / "config.json"
 ICON = BASE / "icon.ico"
 APP_NAME = "ヒアリング補助"
-USER_DIR = Path(os.environ.get("APPDATA", Path.home())) / "assist_hearing"
+USER_DIR = (Path(os.environ["APPDATA"]) if os.environ.get("APPDATA") else Path.home() / "Library" / "Application Support") / "assist_hearing"
 
 
 def set_app_id() -> None:
@@ -136,7 +136,7 @@ def run_pipeline(inp: dict, refresh: bool, log) -> str:
 NAVY, BLUE, ORANGE = "#14345c", "#2678ba", "#f3a623"
 BG, CARD, LINE = "#f3f5f8", "#ffffff", "#dde3ea"
 TEXT, MUTED, OK, NG = "#1f2937", "#6b7280", "#1e8e3e", "#c5221f"
-FONT = "Yu Gothic UI"
+FONT = "Yu Gothic UI" if sys.platform == "win32" else "Hiragino Sans"
 
 ISSUES_HINT = "例）\n・判断に迷ったときに相談相手がおらず、決めるまで時間がかかる\n・年1回の発注作業を忘れることがある"
 KNOWN_HINT = "例）\n・売上は約3000万円（前回聞いた）\n・直売所は自分の店\n・社長はあまり現場に出ていない"
@@ -174,8 +174,14 @@ class App:
         self.q: queue.Queue = queue.Queue()
         self.last_link = None
         root.title(APP_NAME)
-        if ICON.exists():
-            root.iconbitmap(default=str(ICON))
+        try:
+            if sys.platform == "win32" and ICON.exists():
+                root.iconbitmap(default=str(ICON))
+            elif (BASE / "icon.png").exists():
+                self._icon = PhotoImage(file=str(BASE / "icon.png"))
+                root.iconphoto(True, self._icon)
+        except Exception:
+            pass
         threading.Thread(target=setup_windows, daemon=True).start()
         root.geometry("820x800")
         root.minsize(680, 640)

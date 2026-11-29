@@ -28,7 +28,16 @@
 
 ### 起動
 
-`run.bat` をダブルクリックします。初回の起動で、デスクトップに「ヒアリング補助」のショートカットができます。次回からはそこから起動できます。
+**Windows**：`run.bat` をダブルクリックします。初回の起動で、デスクトップに「ヒアリング補助」のショートカットができます。次回からはそこから起動できます。
+
+**Mac**：`run.command` をダブルクリックします。
+
+- 初回に「開発元を確認できないため開けません」と出たら、`run.command` を**右クリック →「開く」→「開く」**を押します（2回目からはダブルクリックで開けます）。
+- ターミナルから起動する場合は、`assist_hearing` の1つ上のフォルダで次を実行します。
+
+```bash
+python3 -m assist_hearing
+```
 
 ### 初回だけ：Claude にログイン
 
@@ -89,13 +98,57 @@
 
 出力先（Apps Script の URL と合言葉）は `config.json` に入った状態でリポジトリに含まれています。clone して起動するだけで使えます。
 
-```
+- フォルダ名は必ず `assist_hearing` のままにしてください。Python がこの名前でアプリを読み込みます。
+- Python 3.10 以上が必要です（標準ライブラリだけで動くので `pip install` は不要）。
+- Claude のアカウントは、Claude Code が使えるプラン（Pro・Max・Team など）が必要です。Claude Code が入っていなければ、ログインボタンを押したときに自動でインストールします。
+
+### Windows
+
+PowerShell で実行します。
+
+```powershell
+# Python が入っているか確認（3.10 以上ならOK。無ければ https://www.python.org/downloads/ から入れる）
+python --version
+
+# ダウンロードして起動
 git clone https://github.com/NakamuraRyotaEVA/assist_hearing.git
+cd assist_hearing
+.un.bat
 ```
 
-- フォルダ名は必ず `assist_hearing` のままにしてください。Python がこの名前でアプリを読み込みます。
-- Windows 10 / 11、Python 3.10 以上が必要です（標準ライブラリだけで動くので `pip install` は不要）。
-- Claude のアカウントは、Claude Code が使えるプラン（Pro・Max・Team など）が必要です。
+### Mac
+
+ターミナルで実行します。
+
+```bash
+# Python が入っているか確認（3.10 以上ならOK）
+python3 --version
+
+# 画面の部品（tkinter）が使えるか確認。「9.0」や「8.6」などと出ればOK
+python3 -c "import tkinter; print(tkinter.TkVersion)"
+
+# ダウンロードして起動
+git clone https://github.com/NakamuraRyotaEVA/assist_hearing.git
+cd assist_hearing
+chmod +x run.command   # 初回だけ（ダブルクリックで起動できるようにする）
+./run.command
+```
+
+Python や tkinter が無い場合は、次のどちらかで入れます。
+
+```bash
+# 方法1：python.org の公式インストーラ（tkinter も入る）
+#   https://www.python.org/downloads/macos/ からダウンロードしてインストール
+
+# 方法2：Homebrew を使っている場合
+brew install python python-tk
+```
+
+Claude Code を手動で入れる場合（通常はログインボタンで自動）：
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
 ### 出力先について
 
@@ -150,7 +203,8 @@ git clone https://github.com/NakamuraRyotaEVA/assist_hearing.git
 
 ```
 assist_hearing/
-├─ run.bat               起動用
+├─ run.bat               起動用（Windows）
+├─ run.command           起動用（Mac）
 ├─ app.py                画面と全体の流れ
 ├─ research.py           Claude Code の呼び出し（Web調査・ログイン）
 ├─ analysis.py           規模・立ち位置・金額の判定（ルール）
@@ -177,6 +231,8 @@ assist_hearing/
 | Apps Script が古い版です | `gas/Code.gs` を貼り直し、「デプロイを管理」から新バージョンでデプロイ |
 | SpreadsheetApp.create を呼び出す権限がありません | 管理者向け「新しく作る場合」の 3〜4（`appsscript.json` と `authorize` の実行）をやり直す |
 | 合言葉が一致しません | `config.json` の `gas_secret` と `Code.gs` の `SECRET` をそろえる |
-| `No module named assist_hearing` | フォルダ名を `assist_hearing` にして、`run.bat` から起動する |
+| `No module named assist_hearing` | フォルダ名を `assist_hearing` にして、`run.bat`（Mac は `run.command`）から起動する |
+| Mac で `No module named '_tkinter'` | tkinter が入っていない。`brew install python-tk` か、python.org の Python を入れる |
+| Mac で `run.command` が開けない | 右クリック →「開く」。それでもだめなら `chmod +x run.command` を実行 |
 
 詳しいエラーは `error.log` に残ります。

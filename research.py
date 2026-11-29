@@ -107,12 +107,22 @@ PROMPT = """次の団体について、WebSearch と WebFetch で調査してく
 # ---------------------------------------------------------------- claude code
 
 def find_claude() -> Path | None:
-    """Claude Code（claude.exe）を探す。単体版・Claude Desktop 付属・VS Code 拡張付属のうち一番新しいもの。"""
+    """Claude Code を探す。単体版・Claude Desktop 付属・VS Code 拡張付属のうち一番新しいもの（Windows / Mac）。"""
+    import shutil
     home = Path.home()
-    appdata = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming"))
-    cands = [p for p in [home / ".local" / "bin" / "claude.exe"] if p.exists()]
-    cands += list((appdata / "Claude" / "claude-code").glob("*/*/claude.exe"))
-    cands += list((home / ".vscode" / "extensions").glob("anthropic.claude-code-*/resources/native-binary/claude.exe"))
+    win = os.name == "nt"
+    exe = "claude.exe" if win else "claude"
+    cands = [p for p in [home / ".local" / "bin" / exe, home / ".claude" / "local" / exe,
+                         Path("/opt/homebrew/bin/claude"), Path("/usr/local/bin/claude")] if p.exists()]
+    if win:
+        appdata = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming"))
+        cands += list((appdata / "Claude" / "claude-code").glob("*/*/claude.exe"))
+    else:
+        cands += list((home / "Library" / "Application Support" / "Claude" / "claude-code").glob("*/*/claude"))
+    cands += list((home / ".vscode" / "extensions").glob(f"anthropic.claude-code-*/resources/native-binary/{exe}"))
+    found_on_path = shutil.which("claude")
+    if found_on_path:
+        cands.append(Path(found_on_path))
     if not cands:
         return None
 
@@ -161,10 +171,12 @@ def login_status() -> str:
 def install_claude_code(log) -> None:
     """公式インストーラで Claude Code を入れる。"""
     log("Claude Code をインストール中…（初回のみ）")
-    r = subprocess.run(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-         "irm https://claude.ai/install.ps1 | iex"],
-        capture_output=True, text=True, timeout=600)
+    if os.name == "nt":
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+               "irm https://claude.ai/install.ps1 | iex"]
+    else:
+        cmd = ["bash", "-c", "curl -fsSL https://claude.ai/install.sh | bash"]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     if not find_claude():
         raise RuntimeError("Claude Code のインストールに失敗しました。\n" + (r.stderr or r.stdout)[-500:])
 
