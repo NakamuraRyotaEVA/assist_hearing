@@ -113,7 +113,8 @@ python --version
 # ダウンロードして起動
 git clone https://github.com/NakamuraRyotaEVA/assist_hearing.git
 cd assist_hearing
-.un.bat
+.
+un.bat
 ```
 
 ### Mac
