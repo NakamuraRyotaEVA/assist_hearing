@@ -1,0 +1,93 @@
+{
+  "model": "opus",
+  "cache_dir": "cache",
+  "gas_url": "https://script.google.com/macros/s/AKfycbyU6hEDV_hYR17u5z8IHeq4vPB5AeXubHuJ7aMmfoRUbrzLeOgLfLBN4upEo1TKHPoSPg/exec",
+  "gas_secret": "wm2LB2rg26WFs69SeMh61Gyuc3ZJU-Za",
+  "budget_rules": {
+    "scale_by_employees": [
+      [
+        5,
+        "零細"
+      ],
+      [
+        20,
+        "小規模"
+      ],
+      [
+        100,
+        "中小"
+      ],
+      [
+        300,
+        "中堅"
+      ],
+      [
+        999999999,
+        "大規模"
+      ]
+    ],
+    "scale_by_revenue_million_yen": [
+      [
+        50,
+        "零細"
+      ],
+      [
+        300,
+        "小規模"
+      ],
+      [
+        2000,
+        "中小"
+      ],
+      [
+        10000,
+        "中堅"
+      ],
+      [
+        999999999999,
+        "大規模"
+      ]
+    ],
+    "initial_cost_man_yen": {
+      "零細": [
+        30,
+        150
+      ],
+      "小規模": [
+        50,
+        300
+      ],
+      "中小": [
+        100,
+        800
+      ],
+      "中堅": [
+        300,
+        2000
+      ],
+      "大規模": [
+        1000,
+        5000
+      ],
+      "不明": [
+        50,
+        500
+      ]
+    },
+    "category_multiplier": {
+      "行政機関": 1.0,
+      "公共・公益団体": 0.8,
+      "民間企業": 1.0,
+      "医療・福祉法人": 0.9,
+      "教育機関": 0.8,
+      "NPO・任意団体": 0.5,
+      "その他": 0.8
+    },
+    "it_spend_ratio_of_revenue": [
+      0.005,
+      0.01
+    ],
+    "project_cap_years_of_it_spend": 2,
+    "maintenance_ratio_per_year": 0.15
+  }
+}

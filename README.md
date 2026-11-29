@@ -85,52 +85,50 @@
 
 ---
 
-## 管理者向け：最初の準備（1回だけ）
+## はじめて使う人（clone してすぐ使える）
 
-### 必要なもの
-
-- Windows 10 / 11
-- Python 3.10 以上（標準ライブラリだけで動くので、`pip install` は不要です）
-- Claude のアカウント（Pro・Max・Team など、Claude Code が使えるプラン）
-- Google アカウント（スプレッドシートの出力先）
-
-### 1. ダウンロード
-
-フォルダ名を必ず `assist_hearing` にしてください。Python がこの名前でアプリを読み込みます。
+出力先（Apps Script の URL と合言葉）は `config.json` に入った状態でリポジトリに含まれています。clone して起動するだけで使えます。
 
 ```
-git clone https://github.com/<ユーザー名>/assist_hearing.git
+git clone https://github.com/NakamuraRyotaEVA/assist_hearing.git
 ```
 
-### 2. 設定ファイルを作る
+- フォルダ名は必ず `assist_hearing` のままにしてください。Python がこの名前でアプリを読み込みます。
+- Windows 10 / 11、Python 3.10 以上が必要です（標準ライブラリだけで動くので `pip install` は不要）。
+- Claude のアカウントは、Claude Code が使えるプラン（Pro・Max・Team など）が必要です。
 
-`run.bat` で一度起動すると、`config.example.json` から `config.json` が自動で作られます。このとき、出力先との合言葉（`gas_secret`）もランダムに決まります。
+### 出力先について
 
-### 3. Google スプレッドシートの出力先を作る（Google Apps Script）
+- スプレッドシートは、Apps Script を公開している人の Google ドライブにまとめて作られます。
+- 各メンバーの Claude のログイン情報は、各自のパソコン（ユーザーフォルダ）に保存されます。clone しても他の人のアカウントにはなりません。
+- 合言葉は、知らない人が出力先を使えないようにするための文字列です（`config.json` の `gas_secret` と `gas/Code.gs` の `SECRET` が同じ値）。社内向けアプリのため、リポジトリに含めています。
 
-アプリは Google にログインせず、Apps Script のウェブアプリに内容を送ってスプレッドシートを作ります。
+---
+
+## 管理者向け：Apps Script（出力先）の作り直し・変更
+
+今の出力先はすでに公開済みです。作り直すとき、出力先のフォルダを変えるとき、`gas/Code.gs` を更新したときの手順です。
+
+`gas/Code.gs` は、公開中の Apps Script と同じコードです（合言葉入り）。
+
+### 新しく作る場合
 
 1. 出力先にするフォルダを Google ドライブに作り、URL の末尾の ID（`folders/` の後ろ）を控えます。
-2. https://script.google.com で「新しいプロジェクト」を作ります。
-3. `gas/Code.gs` の中身を貼り付け、次の2か所を書き換えて保存します。
-   - `SECRET`：`config.json` の `gas_secret` の値
-   - `FOLDER_ID`：手順1で控えたID（空ならマイドライブ直下に作られます）
-4. 左の歯車「プロジェクトの設定」で「『appsscript.json』マニフェスト ファイルをエディタで表示する」にチェックを入れます。表示された `appsscript.json` を、`gas/appsscript.json` の中身に置き換えて保存します。
-5. 関数の選択欄で `authorize` を選んで「▶ 実行」を押し、権限を許可します。「このアプリは Google で確認されていません」と出たら、「詳細」→「〜に移動」で進みます。ログに「権限OK」と出れば完了です。
-6. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」で、次のように設定して「デプロイ」を押します。
+2. https://script.google.com で「新しいプロジェクト」を作り、`gas/Code.gs` の中身を貼り付けます。`FOLDER_ID` に手順1のIDを入れて保存します（空ならマイドライブ直下）。
+3. 左の歯車「プロジェクトの設定」で「『appsscript.json』マニフェスト ファイルをエディタで表示する」にチェックを入れます。表示された `appsscript.json` を、`gas/appsscript.json` の中身に置き換えて保存します。
+4. 関数の選択欄で `authorize` を選んで「▶ 実行」を押し、権限を許可します。「このアプリは Google で確認されていません」と出たら、「詳細」→「〜に移動」で進みます。ログに「権限OK」と出れば完了です。
+5. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」で、次のように設定して「デプロイ」を押します。
    - 次のユーザーとして実行：**自分**
    - アクセスできるユーザー：**全員**
-7. 表示されたウェブアプリの URL を、アプリ右上の「**出力先：未設定（押して設定）**」に貼り付けます。
+6. 表示された URL を、アプリ右上の出力先ボタンから設定します。`config.json` が書き換わるので、コミットして push してください。
 
-> Code.gs を書き換えたときは、「デプロイ」→「デプロイを管理」→ 鉛筆 → バージョン「新バージョン」→「デプロイ」をしてください。URL は変わりません。
+### コードを更新した場合
 
-### 4. チームに配る
+`gas/Code.gs` を貼り直して保存し、「デプロイ」→「デプロイを管理」→ 鉛筆 → バージョン「新バージョン」→「デプロイ」を押します。URL は変わりません。
 
-URL と合言葉が入った `config.json` を含む `assist_hearing` フォルダを、チームに渡します（共有ドライブに置く、zip で送る、など）。
+### 合言葉を変える場合
 
-- 各メンバーのログイン情報は、各自のパソコン（ユーザーフォルダ）に保存されます。フォルダを配っても、他の人のアカウントにはなりません。
-- スプレッドシートは、Apps Script を公開した人のドライブ（`FOLDER_ID` のフォルダ）にまとめて作られます。
-- `config.json` には合言葉が入っているので、**チームの外には出さないでください**（Git にも含めない設定になっています）。
+`config.json` の `gas_secret` と `gas/Code.gs` の `SECRET` を同じ新しい値にし、上の「コードを更新した場合」の手順で新バージョンをデプロイします。そのあと `config.json` をコミットして push してください。
 
 ---
 
@@ -161,7 +159,8 @@ assist_hearing/
 ├─ gdocs.py              Apps Script への送信
 ├─ gas/Code.gs           Apps Script（スプレッドシートを作る側）
 ├─ gas/appsscript.json   Apps Script の権限設定
-├─ config.example.json   設定の見本
+├─ config.json           設定（出力先URL・合言葉を含む）
+├─ config.example.json   設定の見本（config.json が無いときに使う）
 ├─ icon.ico / icon.png   アイコン（make_icon.py で作成）
 └─ cache/                調査結果・質問の保存先（Git には含めない）
 ```
@@ -176,7 +175,7 @@ assist_hearing/
 | 要再ログイン（API課金のログイン） | API のアカウントでログインしています。右上のボタンを押して、claude.ai のアカウントでログインし直す |
 | Claude の利用上限に達しました | プランの上限です。時間をおいて再実行 |
 | Apps Script が古い版です | `gas/Code.gs` を貼り直し、「デプロイを管理」から新バージョンでデプロイ |
-| SpreadsheetApp.create を呼び出す権限がありません | 管理者向け手順3の 4〜5（`appsscript.json` と `authorize` の実行）をやり直す |
+| SpreadsheetApp.create を呼び出す権限がありません | 管理者向け「新しく作る場合」の 3〜4（`appsscript.json` と `authorize` の実行）をやり直す |
 | 合言葉が一致しません | `config.json` の `gas_secret` と `Code.gs` の `SECRET` をそろえる |
 | `No module named assist_hearing` | フォルダ名を `assist_hearing` にして、`run.bat` から起動する |
 

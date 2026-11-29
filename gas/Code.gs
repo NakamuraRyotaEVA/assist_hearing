@@ -5,7 +5,7 @@
  *   次のユーザーとして実行: 自分 ／ アクセスできるユーザー: 全員
  * コードを更新したとき: デプロイ → デプロイを管理 → 鉛筆 → バージョン「新バージョン」→ デプロイ（URLは変わらない）
  */
-const SECRET = 'ここに config.json の gas_secret を貼る';  // config.json の gas_secret と同じ値
+const SECRET = 'wm2LB2rg26WFs69SeMh61Gyuc3ZJU-Za';  // config.json の gas_secret と同じ値
 const FOLDER_ID = '';  // 出力先フォルダのID（空ならマイドライブ直下）
 const VERSION = 2;     // アプリ側の GAS_VERSION と合わせる
 
