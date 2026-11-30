@@ -20,7 +20,10 @@ function doPost(e) {
       render_(sh, spec);
     });
     ss.setActiveSheet(ss.getSheets()[0]);
-    if (FOLDER_ID) DriveApp.getFileById(ss.getId()).moveTo(DriveApp.getFolderById(FOLDER_ID));
+    const file = DriveApp.getFileById(ss.getId());
+    if (FOLDER_ID) file.moveTo(DriveApp.getFolderById(FOLDER_ID));
+    // リンクを知っている全員が閲覧できるようにする（Google アカウント不要）
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return out_({ ok: true, url: ss.getUrl() });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
